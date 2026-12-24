@@ -53,6 +53,12 @@ function progress(){
  seek.style.setProperty('--p',Math.min(100,100*t/seek.max)+'%');
  $('.progress time').textContent=clock(Math.max(0,Math.ceil(seek.max-t-.12)));
 }
+function showCardLink(){
+ const a=$('#play-card'),url=selected?cardLink(selected.card):'';
+ a.hidden=!url;
+ if(url){a.href=url;a.setAttribute('aria-label','到鴨答玩「'+selected.card+'」，開新分頁');}
+ else a.removeAttribute('href');
+}
 function select(row,write=true){
  generation++;
  audio.pause();playing(false);audio.removeAttribute('src');audio.load();
@@ -73,6 +79,7 @@ function select(row,write=true){
  $('#intro').hidden=!!row.song;$('#player').hidden=!row.song;
  $('#intro').textContent=row.song?'':row.intro;
  $('#status').textContent='';
+ showCardLink();
  if(row.song){
    audio.src=row.clip;
    $('.full').href=link(row);
@@ -123,4 +130,5 @@ window.addEventListener('keydown',e=>{
 });
 function initial(){return catalog.find(r=>r.id===location.hash.slice(1))||catalog[0];}
 catalog.forEach(makeItem);select(initial(),false);filter();
+loadCardLinks().then(showCardLink).catch(()=>{});
 window.addEventListener('hashchange',()=>{tab='all';query.value='';select(initial(),false);filter();});
